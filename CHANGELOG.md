@@ -4,6 +4,37 @@ All notable changes to the "context-creator" extension will be documented in thi
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
+## [1.2.0] - 2025-08-09
+
+### Added
+- **Directory Tree Generation**: New feature to generate visual directory tree structure
+  - Generate whole workspace directory tree
+  - Generate tree for selected files only
+  - Configurable tree depth, hidden files inclusion, and file size display
+  - ASCII and Unicode tree styles support
+- **Enhanced UI Organization**: 
+  - Reorganized command layout with main actions in navigation bar
+  - Secondary actions moved to dropdown menu with logical grouping
+  - Clean separation between Command Palette and UI menu titles
+- **New Configuration Options**:
+  - `contextCreator.directoryTree.includeHidden` - Include hidden files in tree
+  - `contextCreator.directoryTree.maxDepth` - Maximum tree traversal depth
+  - `contextCreator.directoryTree.showFileSize` - Display file sizes in tree
+  - `contextCreator.directoryTree.treeStyle` - Choose between ASCII/Unicode styles
+
+### Changed
+- **Command Organization**: Restructured menu layout for cleaner UI
+  - Primary actions (Toggle All, Generate Context) always visible
+  - Secondary actions (Refresh, Search, Directory Tree) in organized dropdown
+- **Command Titles**: Separate titles for Command Palette and UI menus
+  - Command Palette shows full "Context Creator:" prefix
+  - UI menus show clean titles without prefix
+
+### Improved
+- **User Experience**: More intuitive button layout reduces UI clutter
+- **File Tree Output**: Professional directory tree formatting with proper indentation
+- **Error Handling**: Better error messages for directory tree generation
+
 ## [1.1.0] - 2025-03-29
 
 ### Added

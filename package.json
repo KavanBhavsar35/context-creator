@@ -76,6 +76,38 @@
               "description": "Output file extension"
             }
           }
+        },
+        "contextCreator.directoryTree": {
+          "type": "object",
+          "default": {
+            "includeHidden": false,
+            "maxDepth": 10,
+            "showFileSize": false,
+            "treeStyle": "ascii"
+          },
+          "description": "Directory tree generation settings",
+          "properties": {
+            "includeHidden": {
+              "type": "boolean",
+              "description": "Include hidden files and directories in the tree"
+            },
+            "maxDepth": {
+              "type": "number",
+              "description": "Maximum depth to traverse in the directory tree"
+            },
+            "showFileSize": {
+              "type": "boolean",
+              "description": "Show file sizes in the tree output"
+            },
+            "treeStyle": {
+              "type": "string",
+              "enum": [
+                "ascii",
+                "unicode"
+              ],
+              "description": "Style of tree characters to use"
+            }
+          }
         }
       }
     },
@@ -101,25 +133,65 @@
     "commands": [
       {
         "command": "contextCreator.generateFile",
+        "title": "Context Creator: Generate Context File",
+        "icon": "$(output)"
+      },
+      {
+        "command": "contextCreator.ui.generateFile",
         "title": "Generate Context File",
         "icon": "$(output)"
       },
       {
+        "command": "contextCreator.generateWholeDirectoryTree",
+        "title": "Context Creator: Generate Directory Tree",
+        "icon": "$(symbol-file)"
+      },
+      {
+        "command": "contextCreator.ui.generateWholeDirectoryTree",
+        "title": "Generate Directory Tree",
+        "icon": "$(symbol-file)"
+      },
+      {
+        "command": "contextCreator.generateSelectedDirectoryTree",
+        "title": "Context Creator: Generate Selected Files Tree",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "contextCreator.ui.generateSelectedDirectoryTree",
+        "title": "Generate Selected Files Tree",
+        "icon": "$(list-selection)"
+      },
+      {
         "command": "contextCreator.toggleAllFiles",
+        "title": "Context Creator: Toggle All Files",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "contextCreator.ui.toggleAllFiles",
         "title": "Toggle All Files",
         "icon": "$(checklist)"
       },
       {
         "command": "contextCreator.refresh",
+        "title": "Context Creator: Refresh File List",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "contextCreator.ui.refresh",
         "title": "Refresh File List",
         "icon": "$(refresh)"
       },
       {
         "command": "contextCreator.checkboxChanged",
-        "title": "Toggle Checkbox"
+        "title": "Context Creator: Toggle Checkbox"
       },
       {
         "command": "contextCreator.searchFiles",
+        "title": "Context Creator: Search Files",
+        "icon": "$(search)"
+      },
+      {
+        "command": "contextCreator.ui.searchFiles",
         "title": "Search Files",
         "icon": "$(search)"
       }
@@ -131,42 +203,60 @@
           "when": "false"
         },
         {
-          "command": "contextCreator.generateFile",
-          "when": "view == contextCreatorView"
+          "command": "contextCreator.ui.generateFile",
+          "when": "false"
         },
         {
-          "command": "contextCreator.toggleAllFiles",
-          "when": "view == contextCreatorView"
+          "command": "contextCreator.ui.generateWholeDirectoryTree",
+          "when": "false"
         },
         {
-          "command": "contextCreator.refresh",
-          "when": "view == contextCreatorView"
+          "command": "contextCreator.ui.generateSelectedDirectoryTree",
+          "when": "false"
         },
         {
-          "command": "contextCreator.searchFiles",
-          "when": "view == contextCreatorView"
+          "command": "contextCreator.ui.toggleAllFiles",
+          "when": "false"
+        },
+        {
+          "command": "contextCreator.ui.refresh",
+          "when": "false"
+        },
+        {
+          "command": "contextCreator.ui.searchFiles",
+          "when": "false"
         }
       ],
       "view/title": [
         {
-          "command": "contextCreator.generateFile",
+          "command": "contextCreator.ui.toggleAllFiles",
           "when": "view == contextCreatorView",
           "group": "navigation@1"
         },
         {
-          "command": "contextCreator.toggleAllFiles",
+          "command": "contextCreator.ui.generateFile",
           "when": "view == contextCreatorView",
           "group": "navigation@2"
         },
         {
-          "command": "contextCreator.refresh",
+          "command": "contextCreator.ui.generateWholeDirectoryTree",
           "when": "view == contextCreatorView",
-          "group": "navigation@3"
+          "group": "1_generate@1"
         },
         {
-          "command": "contextCreator.searchFiles",
+          "command": "contextCreator.ui.generateSelectedDirectoryTree",
           "when": "view == contextCreatorView",
-          "group": "navigation@4"
+          "group": "1_generate@2"
+        },
+        {
+          "command": "contextCreator.ui.refresh",
+          "when": "view == contextCreatorView",
+          "group": "2_actions@1"
+        },
+        {
+          "command": "contextCreator.ui.searchFiles",
+          "when": "view == contextCreatorView",
+          "group": "2_actions@2"
         }
       ]
     }
@@ -175,7 +265,8 @@
     "context",
     "files",
     "ai",
-    "documentation"
+    "documentation",
+    "directory-tree"
   ],
   "homepage": "https://github.com/KavanBhavsar35/context-creator",
   "bugs": {
@@ -196,16 +287,16 @@
     "test": "vscode-test"
   },
   "devDependencies": {
-    "@types/vscode": "^1.96.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "20.x",
+    "@types/vscode": "^1.96.0",
     "@typescript-eslint/eslint-plugin": "^8.17.0",
     "@typescript-eslint/parser": "^8.17.0",
-    "eslint": "^9.16.0",
-    "esbuild": "^0.24.0",
-    "npm-run-all": "^4.1.5",
-    "typescript": "^5.7.2",
     "@vscode/test-cli": "^0.0.10",
-    "@vscode/test-electron": "^2.4.1"
+    "@vscode/test-electron": "^2.4.1",
+    "esbuild": "^0.25.8",
+    "eslint": "^9.16.0",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^5.7.2"
   }
 }
