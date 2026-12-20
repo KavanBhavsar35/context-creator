@@ -10,8 +10,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - **Open File from Tree View**: Added an inline hover eye icon (`$(eye)`) on file items to open files directly in the VS Code editor.
 - **Active Search Indicator**: Displays the active search filter in the tree view header message.
 - **Live Configuration Reload**: Updating `contextCreator.*` settings now reloads configuration and refreshes the tree immediately without requiring a full VS Code window reload.
+- **Hide Binary Files by Default**: Added `contextCreator.hideBinaryFiles` (enabled by default) to hide images, videos, archives, executables, PDFs, fonts, and database files from the tree view and generated directory trees.
 
 ### Fixed
+- **Large File Selection Loop**: Prevented re-entrant warning loops when selecting or cancelling large files, and skipped per-file blocking modals during recursive folder selection.
 - **Input Prompt Cancellation**: Pressing `Esc` in output or directory tree filename prompts now cancels cleanly instead of creating a file with the default name.
 - **Checkbox & Selection State**:
   - Fixed `Refresh` wiping checked states when `persistState` is `false`.

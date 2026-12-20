@@ -97,6 +97,7 @@ The extension provides the following settings in `settings.json`:
 {
   "contextCreator.exclude": ["node_modules", ".git", "dist", "build", ".vscode"],
   "contextCreator.persistState": true,
+  "contextCreator.hideBinaryFiles": true,
   "contextCreator.maxFileSizeWarningKB": 500,
   "contextCreator.outputFormat": {
     "fileHeaderFormat": "// File: {filePath}",

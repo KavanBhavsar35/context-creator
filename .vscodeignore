@@ -12,3 +12,7 @@ vsc-extension-quickstart.md
 **/*.map
 **/*.ts
 **/.vscode-test.*
+details.txt
+*.vsix
+pnpm-lock.yaml
+pnpm-workspace.yaml

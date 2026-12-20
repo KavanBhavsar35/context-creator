@@ -3,7 +3,7 @@
   "publisher": "KavanBhavsar",
   "displayName": "Context Creator",
   "description": "Select files via checkboxes and generate a single output file for sharing context with AI tools or others !!",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -41,6 +41,11 @@
           "type": "boolean",
           "default": true,
           "description": "Save checkbox states between sessions"
+        },
+        "contextCreator.hideBinaryFiles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Hide binary and media files (images, videos, archives, executables, etc.) from the file tree"
         },
         "contextCreator.maxFileSizeWarningKB": {
           "type": "number",

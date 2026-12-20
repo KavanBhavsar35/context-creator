@@ -4,6 +4,21 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { FileItem } from '../models/FileItem';
 
+const BINARY_EXTENSIONS = new Set([
+    // Images
+    '.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.ico', '.tiff', '.tif', '.avif', '.heic',
+    // Audio & Video
+    '.mp3', '.wav', '.ogg', '.flac', '.aac', '.m4a', '.mp4', '.mkv', '.avi', '.mov', '.webm',
+    // Archives & Packages
+    '.zip', '.tar', '.gz', '.bz2', '.xz', '.7z', '.rar', '.vsix', '.jar', '.war',
+    // Executables, Libraries & Compiled
+    '.exe', '.dll', '.so', '.dylib', '.bin', '.dat', '.wasm', '.pyc', '.pyo', '.class', '.o', '.obj', '.pdb',
+    // Documents, Fonts & Databases
+    '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
+    '.woff', '.woff2', '.ttf', '.eot', '.otf',
+    '.sqlite', '.sqlite3', '.db'
+]);
+
 export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem> {
     // Tree Data Provider Implementation
     private _onDidChangeTreeData = new vscode.EventEmitter<FileItem | undefined | void>();
@@ -12,8 +27,10 @@ export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem>
     // State Management
     private items = new Map<string, FileItem>();
     private manuallyUncheckedFiles = new Set<string>(); // Tracks files manually unchecked by user
+    private pendingSizeChecks = new Set<string>(); // Prevents re-entrant large-file warning loops
     private excludedPatterns: string[] = [];
     private persistState: boolean = true;
+    private hideBinaryFiles: boolean = true;
     private maxFileSizeWarningKB: number = 500;
     private searchPattern: string = '';
 
@@ -60,9 +77,10 @@ export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem>
     // ======================
 
     refresh(): void {
-        for (const [filePath] of this.items) {
+        for (const [filePath, item] of this.items) {
             const name = path.basename(filePath);
-            if (!fs.existsSync(filePath) || this.excludedPatterns.includes(name)) {
+            const isFile = item.contextValue === 'file';
+            if (!fs.existsSync(filePath) || this.isExcludedEntry(name, !isFile)) {
                 this.items.delete(filePath);
             }
         }
@@ -103,6 +121,10 @@ export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem>
     }
 
     async toggleCheck(item: FileItem, forcedState?: boolean, isRecursive: boolean = false): Promise<void> {
+        if (this.pendingSizeChecks.has(item.filePath)) {
+            return;
+        }
+
         const newState = forcedState !== undefined ? forcedState : !item.isChecked;
 
         if (!isRecursive) {
@@ -113,19 +135,20 @@ export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem>
             }
         }
 
-        // Handle file size warnings for selected files
-        if (newState && item.contextValue === 'file') {
+        // Handle file size warnings for manually selected files (skip modal loop during recursive folder selection)
+        if (newState && item.contextValue === 'file' && !isRecursive) {
+            this.pendingSizeChecks.add(item.filePath);
             try {
                 await this.checkFileSize(item.filePath);
             } catch (error) {
                 if (error instanceof Error && error.message === 'User cancelled large file selection') {
                     item.updateCheckState(false);
-                    if (!isRecursive) {
-                        this.savePersistedState();
-                        this._onDidChangeTreeData.fire();
-                    }
+                    this.savePersistedState();
+                    this._onDidChangeTreeData.fire(item);
                     return;
                 }
+            } finally {
+                this.pendingSizeChecks.delete(item.filePath);
             }
         }
 
@@ -279,6 +302,7 @@ export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem>
         const config = vscode.workspace.getConfiguration('contextCreator');
         this.excludedPatterns = config.get<string[]>('exclude', ['node_modules', '.git']);
         this.persistState = config.get<boolean>('persistState', true);
+        this.hideBinaryFiles = config.get<boolean>('hideBinaryFiles', true);
         this.maxFileSizeWarningKB = config.get<number>('maxFileSizeWarningKB', 500);
 
         const outputFormat = config.get<any>('outputFormat', {});
@@ -333,7 +357,7 @@ export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem>
 
             const filteredEntries: fs.Dirent[] = [];
             for (const entry of entries) {
-                if (this.excludedPatterns.includes(entry.name)) {
+                if (this.isExcludedEntry(entry.name, entry.isDirectory())) {
                     continue;
                 }
                 if (pattern) {
@@ -373,7 +397,7 @@ export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem>
         try {
             const entries = await fs.promises.readdir(dirPath, { withFileTypes: true });
             for (const entry of entries) {
-                if (this.excludedPatterns.includes(entry.name)) {
+                if (this.isExcludedEntry(entry.name, entry.isDirectory())) {
                     continue;
                 }
                 if (entry.name.toLowerCase().includes(pattern)) {
@@ -393,7 +417,7 @@ export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem>
         try {
             const entries = await fs.promises.readdir(dirPath, { withFileTypes: true });
             for (const entry of entries) {
-                if (this.excludedPatterns.includes(entry.name)) {
+                if (this.isExcludedEntry(entry.name, entry.isDirectory())) {
                     continue;
                 }
                 const filePath = path.join(dirPath, entry.name);
@@ -449,7 +473,7 @@ export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem>
             const entries = await fs.promises.readdir(dirPath, { withFileTypes: true });
 
             for (const entry of entries) {
-                if (this.excludedPatterns.includes(entry.name)) {
+                if (this.isExcludedEntry(entry.name, entry.isDirectory())) {
                     continue;
                 }
 
@@ -478,6 +502,19 @@ export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem>
         }
     }
 
+    private isExcludedEntry(name: string, isDirectory: boolean): boolean {
+        if (this.excludedPatterns.includes(name)) {
+            return true;
+        }
+        if (!isDirectory && this.hideBinaryFiles) {
+            const ext = path.extname(name).toLowerCase();
+            if (BINARY_EXTENSIONS.has(ext)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private uncheckAncestors(filePath: string): void {
         let currentDir = path.dirname(filePath);
         while (currentDir.startsWith(this.workspaceRoot) && currentDir !== this.workspaceRoot) {
@@ -501,8 +538,8 @@ export class ContextCreatorProvider implements vscode.TreeDataProvider<FileItem>
 
             // Filter entries based on configuration
             const filteredEntries = entries.filter(entry => {
-                // Skip excluded patterns
-                if (this.excludedPatterns.includes(entry.name)) {
+                // Skip excluded patterns and binary files
+                if (this.isExcludedEntry(entry.name, entry.isDirectory())) {
                     return false;
                 }
 
