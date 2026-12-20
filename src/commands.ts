@@ -9,9 +9,9 @@ export function registerCommands(
   treeView: vscode.TreeView<FileItem>
 ) {
   context.subscriptions.push(
-    treeView.onDidChangeCheckboxState(evt => {
-      for (const [item] of evt.items) {
-        provider.toggleCheck(item);
+    treeView.onDidChangeCheckboxState(async evt => {
+      for (const [item, state] of evt.items) {
+        await provider.toggleCheck(item, state === vscode.TreeItemCheckboxState.Checked);
       }
     }),
 
@@ -23,8 +23,23 @@ export function registerCommands(
     vscode.commands.registerCommand('contextCreator.generateSelectedDirectoryTree', () => provider.generateSelectedDirectoryTree()),
     vscode.commands.registerCommand('contextCreator.toggleAllFiles', () => provider.toggleAllFiles()),
     vscode.commands.registerCommand('contextCreator.refresh', () => provider.refresh()),
-    vscode.commands.registerCommand('contextCreator.searchFiles', () => provider.searchFiles()),
+    vscode.commands.registerCommand('contextCreator.searchFiles', async () => {
+      await provider.searchFiles();
+      const pattern = provider.getSearchPattern();
+      treeView.message = pattern ? `Filtered by: "${pattern}"` : undefined;
+    }),
     vscode.commands.registerCommand('contextCreator.checkboxChanged', (item: FileItem) => provider.toggleCheck(item)),
+    vscode.commands.registerCommand('contextCreator.openFile', async (item: FileItem) => {
+      if (!item || !item.filePath) {
+        return;
+      }
+      try {
+        const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(item.filePath));
+        await vscode.window.showTextDocument(doc);
+      } catch (error) {
+        vscode.window.showErrorMessage(`Unable to open file: ${error instanceof Error ? error.message : error}`);
+      }
+    }),
 
     // UI versions (clean titles, call same functions)
     vscode.commands.registerCommand('contextCreator.ui.generateFile', () => provider.generateFile()),
@@ -32,17 +47,14 @@ export function registerCommands(
     vscode.commands.registerCommand('contextCreator.ui.generateSelectedDirectoryTree', () => provider.generateSelectedDirectoryTree()),
     vscode.commands.registerCommand('contextCreator.ui.toggleAllFiles', () => provider.toggleAllFiles()),
     vscode.commands.registerCommand('contextCreator.ui.refresh', () => provider.refresh()),
-    vscode.commands.registerCommand('contextCreator.ui.searchFiles', () => provider.searchFiles()),
+    vscode.commands.registerCommand('contextCreator.ui.searchFiles', async () => {
+      await provider.searchFiles();
+      const pattern = provider.getSearchPattern();
+      treeView.message = pattern ? `Filtered by: "${pattern}"` : undefined;
+    }),
     vscode.workspace.onDidChangeConfiguration(evt => {
       if (evt.affectsConfiguration('contextCreator')) {
-        vscode.window.showInformationMessage(
-          'Configuration updated. Please reload VS Code for changes to take effect.',
-          'Reload'
-        ).then(selection => {
-          if (selection === 'Reload') {
-            vscode.commands.executeCommand('workbench.action.reloadWindow');
-          }
-        });
+        provider.reloadConfig();
       }
     })
   );

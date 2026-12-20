@@ -194,6 +194,11 @@
         "command": "contextCreator.ui.searchFiles",
         "title": "Search Files",
         "icon": "$(search)"
+      },
+      {
+        "command": "contextCreator.openFile",
+        "title": "Open File",
+        "icon": "$(eye)"
       }
     ],
     "menus": {
@@ -225,6 +230,17 @@
         {
           "command": "contextCreator.ui.searchFiles",
           "when": "false"
+        },
+        {
+          "command": "contextCreator.openFile",
+          "when": "false"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "contextCreator.openFile",
+          "when": "view == contextCreatorView && viewItem == file",
+          "group": "inline"
         }
       ],
       "view/title": [

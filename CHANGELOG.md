@@ -4,6 +4,24 @@ All notable changes to the "context-creator" extension will be documented in thi
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
+## [1.2.1] - 2026-12-20
+
+### Added
+- **Open File from Tree View**: Added an inline hover eye icon (`$(eye)`) on file items to open files directly in the VS Code editor.
+- **Active Search Indicator**: Displays the active search filter in the tree view header message.
+- **Live Configuration Reload**: Updating `contextCreator.*` settings now reloads configuration and refreshes the tree immediately without requiring a full VS Code window reload.
+
+### Fixed
+- **Input Prompt Cancellation**: Pressing `Esc` in output or directory tree filename prompts now cancels cleanly instead of creating a file with the default name.
+- **Checkbox & Selection State**:
+  - Fixed `Refresh` wiping checked states when `persistState` is `false`.
+  - Fixed recursive folder toggling triggering multiple mid-traversal refreshes.
+  - Synced `onDidChangeCheckboxState` directly with VS Code's reported checkbox state.
+  - Fixed unchecking a nested file so all ancestor folders are unchecked.
+  - Fixed `Toggle All Files` to include unexpanded directories and files across the workspace.
+- **Recursive Search**: Folders containing matching descendant files are now shown when filtering.
+- **Directory Tree Output**: Fixed `ascii` tree style to use ASCII connectors (`+-- `, `\-- `, `|   `) and fixed `showFileSize` path resolution for selected files sharing the same filename.
+
 ## [1.2.0] - 2025-08-09
 
 ### Added

@@ -16,17 +16,26 @@ The **Context Creator** extension allows users to explore their workspace files,
   Use checkboxes to select files directly in the tree view. Toggle between checked and unchecked states.
 
 - **Select/Deselect All Files**  
-  A command to toggle the selection state of all files with a single click.
+  A command to toggle the selection state of all files across the workspace with a single click.
+
+- **Open Files Directly**  
+  Hover over any file in the tree view and click the eye icon (`Open File`) to open it directly in the editor.
 
 - **Generate Context File**  
-  Combine the content of selected files into a single output file. Specify a custom filename via an input box.
+  Combine the content of selected files into a single output file. Specify a custom filename via an input box (press `Esc` to cancel).
+
+- **Directory Tree Generation**  
+  Generate a visual ASCII or Unicode directory tree for the entire workspace or only the selected files.
 
 ### 🛠️ Advanced Features
 - **State Persistence**  
   Save and restore checkbox states between sessions for a seamless experience.
 
-- **Configurable Exclusions**  
-  Exclude specific directories or file patterns via settings.
+- **Search & Filter**  
+  Filter the tree view by filename while keeping parent folders of matching files accessible.
+
+- **Configurable Exclusions & Output Format**  
+  Exclude specific directories or file patterns, customize file headers/separators/extensions, and set large-file selection warnings via settings (applied live without reloading VS Code).
 
 - **Recursive Directory Handling**  
   Properly handle nested directories and files, ensuring all selected files are included.
@@ -57,10 +66,15 @@ The **Context Creator** extension allows users to explore their workspace files,
 - Click on it to open the file tree view.
 
 ### 🛠️ Commands
-| Command                                  | Description                                      | How to Use                                         |
-| ---------------------------------------- | ------------------------------------------------ | -------------------------------------------------- |
-| `Context Creator: Generate Context File` | Combines selected files into one output file.    | Right-click the view title or use Command Palette. |
-| `Context Creator: Toggle All Files`      | Selects or deselects all files in the tree view. | Right-click the view title or use Command Palette. |
+| Command                                        | Description                                                  | How to Use                                         |
+| ---------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------- |
+| `Context Creator: Generate Context File`       | Combines selected files into one output file.                | View title bar or Command Palette.                 |
+| `Context Creator: Toggle All Files`            | Selects or deselects all files in the workspace.             | View title bar or Command Palette.                 |
+| `Context Creator: Generate Directory Tree`     | Generates a visual directory tree of the entire workspace.   | View title menu (`...`) or Command Palette.        |
+| `Context Creator: Generate Selected Files Tree`| Generates a visual directory tree of only selected files.    | View title menu (`...`) or Command Palette.        |
+| `Context Creator: Search Files`                | Filters the file tree by name (submit empty to clear).       | View title menu (`...`) or Command Palette.        |
+| `Context Creator: Refresh File List`           | Refreshes the file tree while preserving current selections. | View title menu (`...`) or Command Palette.        |
+| `Open File` (Hover Eye Icon)                   | Opens the hovered file directly in the VS Code editor.       | Hover over any file in the tree view.              |
 
 ### 📂 Selecting Files
 1. Open the **Files** view under **Context Creator** in the Activity Bar.
@@ -81,6 +95,19 @@ The extension provides the following settings in `settings.json`:
 
 ```json
 {
-  "contextCreator.exclude": ["node_modules", ".git"],
-  "contextCreator.persistState": true
+  "contextCreator.exclude": ["node_modules", ".git", "dist", "build", ".vscode"],
+  "contextCreator.persistState": true,
+  "contextCreator.maxFileSizeWarningKB": 500,
+  "contextCreator.outputFormat": {
+    "fileHeaderFormat": "// File: {filePath}",
+    "fileSeparator": "\n\n",
+    "extension": "txt"
+  },
+  "contextCreator.directoryTree": {
+    "includeHidden": false,
+    "maxDepth": 10,
+    "showFileSize": false,
+    "treeStyle": "ascii"
+  }
 }
+```
